@@ -1,0 +1,48 @@
+# Local development & raw reference assets (never tracked)
+/development/
+
+# Dependencies
+/vendor
+/node_modules
+
+# Environment & credentials
+.env
+.env.backup
+.env.production
+auth.json
+
+# Laravel build, storage, keys, logs, and caches
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/*.log
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+/.phpunit.cache
+.phpunit.result.cache
+
+# Package manager logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Homestead
+Homestead.json
+Homestead.yaml
+
+# IDE & Editor files
+/.fleet
+/.idea
+/.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
