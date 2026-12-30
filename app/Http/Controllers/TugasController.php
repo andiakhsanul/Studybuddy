@@ -2,76 +2,82 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tugas;
-use App\Models\Users;
+use App\Http\Requests\StoreTugasRequest;
+use App\Http\Requests\UpdateTugasRequest;
 use App\Models\Catatan;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
+use App\Models\Tugas;
 use Illuminate\Support\Facades\Auth;
 
 class TugasController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreTugasRequest $request)
     {
-        // Validate data from the form
-        $validatedData = $request->validate([
-            'DESK_TUGAS' => 'required|string|max:255',
-            'TENGGAT_WAKTU' => 'required|date',
-            'STATUS' => 'required|boolean',
-            'Skala_Prioritas'=> 'required|boolean',
-            'jadwalharian_id' => 'required',
-            'usersId' => 'required',
-        ]);
+        $validatedData = $request->validated();
 
-        $user = Auth::user();
+        $catatan = Catatan::findOrFail($validatedData['jadwalharian_id']);
+        $this->authorize('update', $catatan);
 
-        // Create a new Tugas instance using the relationship
-        $tugas = $user->tugas()->create([
+        $tugas = $catatan->tugas()->create([
+            'users_id' => Auth::id(),
             'DESK_TUGAS' => $validatedData['DESK_TUGAS'],
             'TENGGAT_WAKTU' => $validatedData['TENGGAT_WAKTU'],
             'STATUS' => $validatedData['STATUS'],
-            'Skala_Prioritas'=> $validatedData['Skala_Prioritas'],
-            'jadwalharian_id' => $validatedData['jadwalharian_id'],
-            'usersId' => $validatedData['usersId'],
+            'Skala_Prioritas' => $validatedData['Skala_Prioritas'],
+            'CATATAN' => $validatedData['CATATAN'] ?? null,
         ]);
 
-        // Assign relationships with JadwalHarian and Users
-        $tugas->jadwalHarian()->associate($validatedData['jadwalharian_id']);
-        $tugas->users()->associate($validatedData['usersId']);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'message' => 'Tugas berhasil ditambahkan.',
+                'data' => $tugas,
+            ], 201);
+        }
 
-        $tugas->save();
-
-        // dd($tugas);
+        return redirect()->route('home')->with('success', 'Tugas berhasil ditambahkan.');
     }
 
     public function delete($id)
     {
         $tugas = Tugas::findOrFail($id);
+        $this->authorize('delete', $tugas);
+
         $tugas->delete();
 
         return response()->json([
-            'message' => 'Tugas berhasil dihapus.'
+            'message' => 'Tugas berhasil dihapus.',
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateTugasRequest $request, $id)
     {
-        // Validate data from the form
-        $validatedData = $request->validate([
-            'DESK_TUGAS' => 'required|string|max:255',
-            'TENGGAT_WAKTU' => 'required|date',
-            'STATUS' => 'required|boolean',
-        ]);
+        $tugas = Tugas::findOrFail($id);
+        $this->authorize('update', $tugas);
 
-        $tugas = Tugas::findOrFail($id); // Find the Tugas record by ID
+        $validatedData = $request->validated();
 
-        // Update the Tugas record with the new data
-        $tugas->DESK_TUGAS = $validatedData['DESK_TUGAS'];
-        $tugas->TENGGAT_WAKTU = $validatedData['TENGGAT_WAKTU'];
-        $tugas->STATUS = $validatedData['STATUS'];
-        $tugas->save();
+        $updatePayload = [
+            'DESK_TUGAS' => $validatedData['DESK_TUGAS'],
+            'TENGGAT_WAKTU' => $validatedData['TENGGAT_WAKTU'],
+            'STATUS' => $validatedData['STATUS'],
+        ];
 
-        // Redirect back to the page where the form was submitted from
+        if (array_key_exists('Skala_Prioritas', $validatedData)) {
+            $updatePayload['Skala_Prioritas'] = $validatedData['Skala_Prioritas'];
+        }
+
+        if (array_key_exists('CATATAN', $validatedData)) {
+            $updatePayload['CATATAN'] = $validatedData['CATATAN'];
+        }
+
+        $tugas->update($updatePayload);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'message' => 'Tugas berhasil diperbarui.',
+                'data' => $tugas->fresh(),
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Tugas berhasil diperbarui.');
     }
 }

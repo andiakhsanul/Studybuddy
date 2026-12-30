@@ -8,30 +8,27 @@ class CreateTugasTable extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('tugas', function (Blueprint $table) {
-            $table->id()->autoIncrement();
-            $table->foreignId('jadwalharian_id')->references('id')->on('jadwalharian');
-            $table->foreignId('users_id')->references('id')->on('users');
-            $table->string('DESK_TUGAS', 50);
+            $table->id();
+            $table->foreignId('jadwalharian_id')->constrained('jadwalharian')->cascadeOnDelete();
+            $table->foreignId('users_id')->constrained('users')->cascadeOnDelete();
+            $table->string('DESK_TUGAS', 255);
             $table->dateTime('TENGGAT_WAKTU');
-            $table->boolean('STATUS');
-            $table->string('CATATAN', 50)->nullable();
-            $table->boolean('Skala_Prioritas');
+            $table->boolean('STATUS')->default(0);
+            $table->text('CATATAN')->nullable();
+            $table->boolean('Skala_Prioritas')->default(0);
+            $table->timestamp('reminded_at')->nullable();
             $table->timestamps();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('tugas');
     }

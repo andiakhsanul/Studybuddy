@@ -13,7 +13,7 @@ class CreateKategoriTable extends Migration
     {
         Schema::create('kategori', function (Blueprint $table) {
             $table->id();
-            $table->string("Nama_Kategori", 20);
+            $table->string('Nama_Kategori', 50)->unique();
             $table->timestamps();
         });
     }
@@ -25,4 +25,4 @@ class CreateKategoriTable extends Migration
     {
         Schema::dropIfExists('kategori');
     }
-};
+}

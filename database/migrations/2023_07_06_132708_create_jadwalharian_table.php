@@ -8,27 +8,23 @@ class CreateJadwalHarianTable extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('jadwalharian', function (Blueprint $table) {
-            $table->id()->autoIncrement();
-            $table->foreignId('users_id')->references('id')->on('users');
-            $table->foreignId('kategori_id')->references('id')->on('kategori');
+            $table->id();
+            $table->foreignId('users_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('kategori_id')->constrained('kategori')->restrictOnDelete();
             $table->date('HARI');
-            $table->string('KEGIATAN', 25);
+            $table->string('KEGIATAN', 255);
             $table->timestamps();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('jadwalharian');
     }

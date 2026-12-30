@@ -2,27 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Users;
-use App\Models\Pengingat;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
 
 class NotifikasiController extends Controller
 {
     public function index()
     {
-        $pengingat = Pengingat::with('jadwalHarian')->get();
-        $mahasiswa = Users::first(); // ngammbil data mahasiswa yang sesuai
+        $user = Auth::user();
+
+        $pengingat = $user->pengingats()
+            ->orderBy('TANGGAL_PENGINGAT')
+            ->get();
+
+        $upcomingTugas = $user->tugas()
+            ->with('jadwalHarian')
+            ->where('STATUS', 0)
+            ->orderBy('TENGGAT_WAKTU')
+            ->limit(10)
+            ->get();
 
         return view('pages.users.notifikasi', [
-            'title' => 'Notifikasi',
+            'title' => 'Pengingat',
             'pengingat' => $pengingat,
-            'namaUser' => $mahasiswa->NAMA // Tambahkan data namaUser ke dalam array yang akan dikirim ke view
+            'upcomingTugas' => $upcomingTugas,
+            'namaUser' => $user->NAMA,
         ]);
-    }
-
-    public function notofication()
-    {
-
     }
 }

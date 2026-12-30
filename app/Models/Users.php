@@ -2,16 +2,20 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
-use App\Models\Catatan;
-
 
 class Users extends Authenticatable
 {
     use HasApiTokens, HasFactory;
+
+    protected static function newFactory(): Factory
+    {
+        return UserFactory::new();
+    }
 
     protected $table = 'users';
     protected $primaryKey = 'id';
@@ -23,12 +27,25 @@ class Users extends Authenticatable
         'ALAMAT',
         'EMAIL',
         'PASSWORD',
-        'Role',
     ];
 
     protected $hidden = [
         'PASSWORD',
     ];
+
+    protected $casts = [
+        'Role' => 'integer',
+    ];
+
+    public function getAuthPassword(): string
+    {
+        return (string) $this->PASSWORD;
+    }
+
+    public function isAdmin(): bool
+    {
+        return (int) $this->Role === 1;
+    }
 
     public function catatans()
     {
@@ -40,8 +57,8 @@ class Users extends Authenticatable
         return $this->hasMany(Tugas::class, 'users_id');
     }
 
-    public function getRawPasswordAttribute()
+    public function pengingats()
     {
-        return $this->attributes['PASSWORD'];
+        return $this->hasMany(Pengingat::class, 'users_id');
     }
 }

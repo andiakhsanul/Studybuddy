@@ -2,87 +2,107 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
+use App\Http\Requests\StoreKategoriRequest;
+use App\Http\Requests\UpdateKategoriRequest;
+use App\Models\Kategori;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AdminKategoriController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
-        $namaUser = DB::table('users')->where('NAMA', $user->NAMA)->value('NAMA');
-        $kategoriCount = DB::table('kategori')->count();
-        $kategori = DB::table('kategori')->get();
+        $kategori = Kategori::orderBy('id')->get();
+        $kategoriCount = $kategori->count();
 
         $kategoriUsage = DB::table('jadwalharian')
             ->join('kategori', 'jadwalharian.kategori_id', '=', 'kategori.id')
-            ->select('jadwalharian.kategori_id', 'kategori.nama_kategori', DB::raw('count(*) as total'))
-            ->groupBy('jadwalharian.kategori_id', 'kategori.nama_kategori')
+            ->select('jadwalharian.kategori_id', 'kategori.Nama_Kategori as nama_kategori', DB::raw('count(*) as total'))
+            ->groupBy('jadwalharian.kategori_id', 'kategori.Nama_Kategori')
             ->get();
 
-        return view('pages.Admin.kategoriadmin', [
+        return view('pages.admin.kategoriadmin', [
             'title' => 'Kategori',
-            'namaUser' => $namaUser,
+            'namaUser' => $user->NAMA,
             'kategori' => $kategori,
             'kategoriCount' => $kategoriCount,
             'kategoriUsage' => $kategoriUsage,
         ]);
     }
 
-    public function storeKategori(Request $request)
+    public function storeKategori(StoreKategoriRequest $request)
     {
-        $validatedData = $request->validate([
-            'namaKategori' => 'required|max:30',
-        ]);
+        $validatedData = $request->validated();
 
         try {
-            DB::table('kategori')->insert([
+            $kategori = Kategori::create([
                 'Nama_Kategori' => $validatedData['namaKategori'],
             ]);
 
-            return response()->json(['success' => 'Category added successfully']);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+            return response()->json([
+                'success' => 'Kategori berhasil ditambahkan.',
+                'data' => $kategori,
+            ], 201);
+        } catch (\Throwable $e) {
+            Log::error('Failed to store kategori', ['exception' => $e]);
+
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat menambahkan kategori.',
+            ], 500);
         }
     }
 
-    public function editKategori($id)
+    public function editKategori(UpdateKategoriRequest $request, $id)
     {
+        $kategori = Kategori::find($id);
+
+        if (!$kategori) {
+            return response()->json(['error' => 'Kategori tidak ditemukan.'], 404);
+        }
+
         try {
-            $data = request()->only(['edit_namaKategori']);
+            $kategori->update([
+                'Nama_Kategori' => $request->validated()['edit_namaKategori'],
+            ]);
 
-            $updateData = [
-                'Nama_Kategori' => $data['edit_namaKategori'],
-            ];
+            return response()->json([
+                'Nama_Kategori' => $kategori->Nama_Kategori,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to edit kategori', ['kategori_id' => $id, 'exception' => $e]);
 
-            $updatedRows = DB::table('kategori')
-                ->where('id', $id)
-                ->update($updateData);
-
-            if ($updatedRows > 0) {
-                $updatedKategori = DB::table('kategori')->find($id);
-
-                return response()->json([
-                    'Nama_Kategori' => $updatedKategori->Nama_Kategori,
-                ]);
-            } else {
-                return response()->json(['error' => 'No rows updated. Category not found.'], 404);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat memperbarui kategori.',
+            ], 500);
         }
     }
 
     public function deleteKategori($id)
     {
-        try {
-            DB::table('kategori')->where('id', $id)->delete();
+        $kategori = Kategori::find($id);
 
-            return response()->json(['success' => 'Category deleted successfully']);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+        if (!$kategori) {
+            return response()->json(['error' => 'Kategori tidak ditemukan.'], 404);
+        }
+
+        if ($kategori->catatans()->exists()) {
+            return response()->json([
+                'error' => 'Kategori tidak dapat dihapus karena masih digunakan oleh catatan harian.',
+            ], 422);
+        }
+
+        try {
+            $kategori->delete();
+
+            return response()->json(['success' => 'Kategori berhasil dihapus.']);
+        } catch (\Throwable $e) {
+            Log::error('Failed to delete kategori', ['kategori_id' => $id, 'exception' => $e]);
+
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat menghapus kategori.',
+            ], 500);
         }
     }
 }

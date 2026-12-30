@@ -8,17 +8,15 @@ class CreateUsersTable extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id()->autoIncrement();
-            $table->string('NAMA', 30);
-            $table->string('NIS', 15);
-            $table->string('ALAMAT', 100);
-            $table->string('EMAIL', 30);
+            $table->id();
+            $table->string('NAMA', 100);
+            $table->string('NIS', 30)->unique();
+            $table->string('ALAMAT', 255);
+            $table->string('EMAIL', 255)->unique();
             $table->string('PASSWORD', 255);
             $table->boolean('Role')->default(0);
             $table->timestamps();
@@ -27,10 +25,8 @@ class CreateUsersTable extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('users');
     }

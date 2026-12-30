@@ -21,6 +21,11 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
+                $user = Auth::guard($guard)->user();
+                if ($user && (int) $user->Role === 1) {
+                    return redirect()->route('adminPage');
+                }
+
                 return redirect(RouteServiceProvider::HOME);
             }
         }

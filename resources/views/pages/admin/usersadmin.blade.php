@@ -1,290 +1,264 @@
-@extends('Layout.appadmin')
+@extends('layouts.admin')
 
-@section('content')
-    <main>
-        <h1>Users StudyBuddy</h1>
-        <div class="analyse">
-            <div class="sales">
-                <div class="status">
-                    <div class="info">
-                        <h3 style="text-align: center">Total Akun Users</h3>
-                        <h1>{{ $userCount }}</h1>
-                    </div>
-                    <div class="progresss">
-                        <svg>
-                            <circle cx="38" cy="38" r="36" style="stroke-dasharray: {{ $userCount * 20 }} 200;">
-                            </circle>
-                        </svg>
-                        <div class="percentage">
-                            <p>+{{ $userCount * 2 }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+@section('page-title', 'Pengguna')
 
-        <div class="col-lg-12 grid-margin stretch-card">
-            <div class="card">
-                <div class="card-body">
-                    <h4 class="card-title">Daftar User</h4>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <button id="addUserButton" class="btn btn-success btn-sm rounded"
-                                style="background-color: #1B9C85;">
-                                <i class="typcn typcn-plus"></i> Tambah User
-                            </button>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="card-body border p-3" id="createUserForm"
-                                style="display: none; margin-top: 10px; background-color: #fffefe; border-radius: 5px;">
-                                <h3 class="card-title">Tambah User Baru</h3>
-                                <form id="userForm" action="{{ route('tambahUser') }}" method="POST">
-                                    @csrf
-                                    <div class="form-group d-flex">
-                                        <label for="namaUser" class="mr-2">Nama</label>
-                                        <input type="text" class="form-control bold" id="namaUser" name="namaUser"
-                                            style="height: 20px;">
-                                    </div>
-                                    <div class="form-group d-flex">
-                                        <label for="nis" class="mr-2">NIS</label>
-                                        <input type="text" class="form-control bold" id="nis" name="nis"
-                                            style="height: 20px;">
-                                    </div>
-                                    <div class="form-group d-flex">
-                                        <label for="alamat" class="mr-2">Alamat</label>
-                                        <input type="text" class="form-control bold" id="alamat" name="alamat"
-                                            style="height: 20px;">
-                                    </div>
-                                    <div class="form-group d-flex">
-                                        <label for="email" class="mr-2">Email</label>
-                                        <input type="email" class="form-control bold" id="email" name="email"
-                                            style="height: 20px;">
-                                    </div>
-                                    <div class="form-group d-flex">
-                                        <label for="password" class="mr-2">Password</label>
-                                        <input type="password" class="form-control bold" id="password" name="password"
-                                            style="height: 20px;">
-                                    </div>
-                                    <button type="submit" class="btn btn-success btn-sm ml-4"
-                                        style="width: auto;">Simpan</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="table-responsive pt-3" style="max-width: 100%;">
-                        <table class="table table-bordered">
-                            <thead>
-                                <tr style="text-align: center;">
-                                    <th scope="col">No</th>
-                                    <th scope="col">Nama User</th>
-                                    <th scope="col">NIS</th>
-                                    <th scope="col">Email</th>
-                                    <th scope="col">Role</th>
-                                    <th scope="col">Aktifitas</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($users as $user)
-                                    <tr>
-                                        <td style="text-align: center;">{{ $user->id }}</td>
-                                        <td>{{ $user->NAMA }}</td>
-                                        <td>{{ $user->NIS }}</td>
-                                        <td>{{ $user->EMAIL }}</td>
-                                        <td>{{ $user->Role }}</td>
-                                        <td>
-                                            <button data-id="{{ $user->id }}" class="btn btn-warning btn-sm editUser"
-                                                style="background-color: #FFA500;">
-                                                <i class="typcn typcn-pencil"></i> Edit
-                                            </button>
-                                            <button data-id="{{ $user->id }}" class="btn btn-danger btn-sm deleteUser"
-                                                style="background-color: #FF0060;">>
-                                                <i class="typcn typcn-trash"></i> Hapus
-                                            </button>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-body border p-3" id="editUserFormRow" style="display: none;">
-            <form id="editUserForm" action="" method="POST">
-                @csrf
-                @method('PUT')
-                <input type="hidden" name="edit_user_id" id="edit_user_id" value="">
-                <div class="form-group">
-                    <label for="edit_namaUser">Nama User</label>
-                    <input type="text" class="form-control" name="edit_namaUser" id="edit_namaUser">
-                </div>
-                <div class="form-group">
-                    <label for="edit_nis">NIS</label>
-                    <input type="text" class="form-control" name="edit_nis" id="edit_nis">
-                </div>
-                <div class="form-group">
-                    <label for="edit_alamat">Alamat</label>
-                    <input type="text" class="form-control" name="edit_alamat" id="edit_alamat">
-                </div>
-                <div class="form-group">
-                    <label for="edit_email">Email</label>
-                    <input type="email" class="form-control" name="edit_email" id="edit_email">
-                </div>
-                <div class="form-group">
-                    <label for="edit_password">Password</label>
-                    <input type="password" class="form-control" name="edit_password" id="edit_password">
-                </div>
-                <div class="form-group">
-                    <label for="edit_role">Role</label>
-                    <input type="text" class="form-control" name="edit_role" id="edit_role">
-                </div>
-                <div style="text-align: center;">
-                    <button type="submit" class="btn btn-success btn-sm mr-2">Simpan</button>
-                    <button type="button" id="cancelEditUser" class="btn btn-secondary btn-sm">Batal</button>
-                </div>
-            </form>
-        </div>
-    </main>
+@section('topbar-actions')
+    <button type="button" class="sb-btn sb-btn-primary" data-sb-modal-open="sb-admin-create-user-modal">
+        <x-icon name="plus" :size="16" />
+        <span>Tambah Pengguna</span>
+    </button>
 @endsection
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-    $(document).ready(function() {
-        $('#addUserButton').click(function() {
-            let form = $('#createUserForm');
-            form.toggle();
-        });
+@section('content')
+    <div class="sb-page-head">
+        <div>
+            <h2 class="sb-page-heading">Daftar Pengguna</h2>
+            <p class="sb-page-lead">
+                Total <span class="sb-mono" style="font-weight: 600;">{{ $users->count() }}</span> akun terdaftar
+                (<span class="sb-mono">{{ $userCount }}</span> siswa).
+            </p>
+        </div>
+    </div>
 
-        $('#userForm').submit(function(e) {
-            e.preventDefault();
-            var formData = $(this).serialize();
-            $.ajax({
-                url: $(this).attr('action'),
-                type: 'POST',
-                data: formData,
-                dataType: 'json',
-                success: function(response) {
-                    $('#createUserForm').slideUp();
+    <div class="sb-card">
+        @if ($users->isNotEmpty())
+            <div class="sb-table-wrap">
+                <table class="sb-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama &amp; Alamat</th>
+                            <th>NIS</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th style="text-align: right;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($users as $item)
+                            <tr data-user-row="{{ $item->id }}">
+                                <td class="sb-mono" style="color: var(--sb-ink-muted);">#{{ $item->id }}</td>
+                                <td>
+                                    <div style="font-weight: 600; color: var(--sb-ink);">{{ $item->NAMA }}</div>
+                                    <div style="font-size: 0.78rem; color: var(--sb-ink-muted);">{{ $item->ALAMAT }}</div>
+                                </td>
+                                <td class="sb-mono">{{ $item->NIS }}</td>
+                                <td>{{ $item->EMAIL }}</td>
+                                <td>
+                                    <x-badge :variant="(int) $item->Role === 1 ? 'accent' : 'neutral'">
+                                        {{ (int) $item->Role === 1 ? 'Admin' : 'Siswa' }}
+                                    </x-badge>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="sb-table-actions">
+                                        <button type="button" class="sb-btn sb-btn-secondary sb-btn-sm"
+                                            data-admin-edit-user="{{ $item->id }}"
+                                            data-nama="{{ $item->NAMA }}"
+                                            data-nis="{{ $item->NIS }}"
+                                            data-alamat="{{ $item->ALAMAT }}"
+                                            data-email="{{ $item->EMAIL }}"
+                                            data-role="{{ (int) $item->Role }}">
+                                            <x-icon name="edit" :size="14" />
+                                            <span>Edit</span>
+                                        </button>
+                                        @if ((int) Auth::id() !== (int) $item->id)
+                                            <button type="button" class="sb-btn sb-btn-danger-ghost sb-btn-sm"
+                                                data-admin-delete-user="{{ $item->id }}"
+                                                data-nama="{{ $item->NAMA }}">
+                                                <x-icon name="trash" :size="14" />
+                                                <span>Hapus</span>
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <x-empty-state icon="users" title="Belum ada akun pengguna"
+                description="Tambahkan akun siswa atau admin baru untuk mulai mengelola akses StudyBuddy.">
+                <x-slot:action>
+                    <button type="button" class="sb-btn sb-btn-primary" data-sb-modal-open="sb-admin-create-user-modal">
+                        <x-icon name="plus" :size="16" />
+                        <span>Tambah Pengguna</span>
+                    </button>
+                </x-slot:action>
+            </x-empty-state>
+        @endif
+    </div>
+@endsection
 
-                    if (response.error) {
-                        alert('Error: ' + response.error);
-                    } else {
-                        location.reload();
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error(error);
-                    alert('Gagal menambahkan user. Silakan coba lagi.');
-                }
-            });
-        });
+@push('modals')
+    {{-- Modal Tambah User --}}
+    <x-modal id="sb-admin-create-user-modal" title="Tambah Pengguna Baru">
+        <form id="sb-admin-create-user-form" action="{{ route('tambahUser') }}" method="POST">
+            @csrf
+            <div class="sb-modal-body">
+                <div class="sb-field">
+                    <label for="namaUser" class="sb-label">Nama Lengkap</label>
+                    <input type="text" id="namaUser" name="namaUser" class="sb-input" maxlength="100" required>
+                </div>
+                <div class="sb-form-grid">
+                    <div class="sb-field">
+                        <label for="nis" class="sb-label">NIS / NIM</label>
+                        <input type="text" id="nis" name="nis" class="sb-input sb-mono" maxlength="30" required>
+                    </div>
+                    <div class="sb-field">
+                        <label for="create-user-role" class="sb-label">Role</label>
+                        <select id="create-user-role" name="role" class="sb-select" required>
+                            <option value="0">Siswa</option>
+                            <option value="1">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="sb-field">
+                    <label for="alamat" class="sb-label">Alamat</label>
+                    <input type="text" id="alamat" name="alamat" class="sb-input" maxlength="255" required>
+                </div>
+                <div class="sb-field">
+                    <label for="email" class="sb-label">Email</label>
+                    <input type="email" id="email" name="email" class="sb-input" maxlength="255" required>
+                </div>
+                <div class="sb-field">
+                    <label for="password" class="sb-label">Password</label>
+                    <input type="password" id="password" name="password" class="sb-input" minlength="8" maxlength="72"
+                        placeholder="Minimal 8 karakter" required>
+                </div>
+            </div>
+            <div class="sb-modal-footer">
+                <button type="button" class="sb-btn sb-btn-secondary" data-sb-modal-close>Batal</button>
+                <button type="submit" class="sb-btn sb-btn-primary">Simpan Pengguna</button>
+            </div>
+        </form>
+    </x-modal>
 
-        $('table').on('click', '.editUser', function() {
-            var userId = $(this).data('id');
-            var userName = $(this).closest('tr').find('td:nth-child(2)').text();
-            var userNis = $(this).closest('tr').find('td:nth-child(3)').text();
-            var userAlamat = $(this).closest('tr').find('td:nth-child(4)').text();
-            var userEmail = $(this).closest('tr').find('td:nth-child(5)').text();
-            var userRole = $(this).closest('tr').find('td:nth-child(6)').text();
+    {{-- Modal Edit User --}}
+    <x-modal id="sb-admin-edit-user-modal" title="Edit Pengguna">
+        <form id="sb-admin-edit-user-form" action="" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="sb-modal-body">
+                <div class="sb-field">
+                    <label for="edit_namaUser" class="sb-label">Nama Lengkap</label>
+                    <input type="text" id="edit_namaUser" name="edit_namaUser" class="sb-input" maxlength="100" required>
+                </div>
+                <div class="sb-form-grid">
+                    <div class="sb-field">
+                        <label for="edit_nis" class="sb-label">NIS / NIM</label>
+                        <input type="text" id="edit_nis" name="edit_nis" class="sb-input sb-mono" maxlength="30" required>
+                    </div>
+                    <div class="sb-field">
+                        <label for="edit_role" class="sb-label">Role</label>
+                        <select id="edit_role" name="edit_role" class="sb-select" required>
+                            <option value="0">Siswa</option>
+                            <option value="1">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="sb-field">
+                    <label for="edit_alamat" class="sb-label">Alamat</label>
+                    <input type="text" id="edit_alamat" name="edit_alamat" class="sb-input" maxlength="255" required>
+                </div>
+                <div class="sb-field">
+                    <label for="edit_email" class="sb-label">Email</label>
+                    <input type="email" id="edit_email" name="edit_email" class="sb-input" maxlength="255" required>
+                </div>
+                <div class="sb-field">
+                    <label for="edit_password" class="sb-label">Password Baru (Opsional)</label>
+                    <input type="password" id="edit_password" name="edit_password" class="sb-input" minlength="8"
+                        maxlength="72" placeholder="Kosongkan jika tidak ingin mengubah password">
+                </div>
+            </div>
+            <div class="sb-modal-footer">
+                <button type="button" class="sb-btn sb-btn-secondary" data-sb-modal-close>Batal</button>
+                <button type="submit" class="sb-btn sb-btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </x-modal>
+@endpush
 
-            // Log values for debugging
-            console.log('userAlamat:', userAlamat);
-            console.log('userEmail:', userEmail);
-            console.log('userRole:', userRole);
-
-            $('#edit_user_id').val(userId);
-            $('#edit_namaUser').val(userName);
-            $('#edit_nis').val(userNis);
-            $('#edit_alamat').val(userAlamat);
-            $('#edit_email').val(userEmail);
-            $('#edit_role').val(userRole);
-
-            $(this).hide();
-            $(this).closest('tr').after($('#editUserFormRow'));
-
-            $('#editUserFormRow').slideDown();
-        });
-
-        $('#cancelEditUser').click(function() {
-            $('#editUserFormRow').slideUp(function() {
-                $(this).prev('tr').find('.editUser').show();
-            });
-        });
-
-        $('#editUserForm').submit(function(e) {
-            e.preventDefault();
-            var formData = $(this).serialize();
-            var userId = $('#edit_user_id').val();
-            var csrfToken = $('meta[name="csrf-token"]').attr('content');
-
-            $.ajax({
-                url: '/edit-user/' + userId,
-                type: 'PUT',
-                data: formData,
-                dataType: 'json',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    $('#editUserFormRow').slideUp(function() {
-                        $(this).prev('tr').find('.editUser').show();
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const createForm = document.getElementById('sb-admin-create-user-form');
+            createForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = createForm.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                try {
+                    const res = await window.sbFetch(createForm.action, {
+                        method: 'POST',
+                        body: new FormData(createForm),
                     });
-
-                    if ('NAMA' in response && 'NIS' in response && 'ALAMAT' in response &&
-                        'EMAIL' in response && 'Role' in response) {
-                        // Update each cell in the row with the new data
-                        $('td[data-user-id="' + userId + '"]:nth-child(2)').text(response
-                            .NAMA);
-                        $('td[data-user-id="' + userId + '"]:nth-child(3)').text(response
-                            .NIS);
-                        $('td[data-user-id="' + userId + '"]:nth-child(4)').text(response
-                            .ALAMAT);
-                        $('td[data-user-id="' + userId + '"]:nth-child(5)').text(response
-                            .EMAIL);
-                        $('td[data-user-id="' + userId + '"]:nth-child(6)').text(response
-                            .Role);
-                    } else {
-                        alert('Error: Unexpected response format');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error(xhr.responseText);
-                    alert('Failed to edit User. Please check the console for details.');
+                    window.sbCloseModal('sb-admin-create-user-modal');
+                    window.sbToast(res?.success || 'Pengguna berhasil ditambahkan.', 'success');
+                    window.location.reload();
+                } catch (err) {
+                    window.sbToast(err.message, 'danger');
+                    btn.disabled = false;
                 }
             });
-        });
 
-        $('table').on('click', '.deleteUser', function() {
-            var userId = $(this).data('id');
-            var clickedButton = $(this); // Simpan referensi ke tombol yang diklik
-            var csrfToken = $('meta[name="csrf-token"]').attr('content');
+            const editForm = document.getElementById('sb-admin-edit-user-form');
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-admin-edit-user]');
+                if (!btn || !editForm) return;
 
-            if (confirm('Anda yakin ingin menghapus user ini?')) {
-                $.ajax({
-                    url: '/delete-user/' + userId,
-                    type: 'DELETE',
-                    dataType: 'json',
-                    headers: {
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    success: function(response) {
-                        if (response.error) {
-                            alert('Error: ' + response.error);
-                        } else {
-                            // Hapus baris dari tabel di sisi klien
-                            clickedButton.closest('tr').remove();
+                const id = btn.getAttribute('data-admin-edit-user');
+                editForm.action = `/edit-user/${id}`;
+                document.getElementById('edit_namaUser').value = btn.getAttribute('data-nama') || '';
+                document.getElementById('edit_nis').value = btn.getAttribute('data-nis') || '';
+                document.getElementById('edit_alamat').value = btn.getAttribute('data-alamat') || '';
+                document.getElementById('edit_email').value = btn.getAttribute('data-email') || '';
+                document.getElementById('edit_role').value = btn.getAttribute('data-role') || '0';
+                document.getElementById('edit_password').value = '';
+                window.sbOpenModal('sb-admin-edit-user-modal');
+            });
+
+            editForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = editForm.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                try {
+                    const payload = Object.fromEntries(new FormData(editForm).entries());
+                    if (!payload.edit_password) delete payload.edit_password;
+                    await window.sbFetch(editForm.action, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    window.sbCloseModal('sb-admin-edit-user-modal');
+                    window.sbToast('Data pengguna diperbarui.', 'success');
+                    window.location.reload();
+                } catch (err) {
+                    window.sbToast(err.message, 'danger');
+                    btn.disabled = false;
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-admin-delete-user]');
+                if (!btn) return;
+                const id = btn.getAttribute('data-admin-delete-user');
+                const nama = btn.getAttribute('data-nama') || 'pengguna ini';
+
+                window.sbConfirm({
+                    title: 'Hapus Pengguna?',
+                    message: `Akun "${nama}" beserta seluruh jadwal dan tugasnya akan dihapus permanen.`,
+                    confirmLabel: 'Ya, Hapus',
+                    onConfirm: async () => {
+                        try {
+                            const res = await window.sbFetch(`/delete-user/${id}`, { method: 'DELETE' });
+                            window.sbToast(res?.success || 'Pengguna dihapus.', 'success');
+                            window.location.reload();
+                        } catch (err) {
+                            window.sbToast(err.message, 'danger');
                         }
                     },
-                    error: function(xhr, status, error) {
-                        console.error(error);
-                        alert('Gagal menghapus user. Silakan coba lagi.');
-                    }
                 });
-            }
+            });
         });
-
-    });
-</script>
+    </script>
+@endpush

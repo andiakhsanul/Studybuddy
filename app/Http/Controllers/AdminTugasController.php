@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
+use App\Models\Tugas;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AdminTugasController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
-        $namaUser = DB::table('users')->where('NAMA', $user->NAMA)->value('NAMA');
-        $tugasCount = DB::table('tugas')->count();
+        $tugasCount = Tugas::count();
 
         $tugasData = DB::table('tugas')
             ->join('jadwalharian', 'tugas.jadwalharian_id', '=', 'jadwalharian.id')
@@ -25,7 +23,9 @@ class AdminTugasController extends Controller
                 'tugas.DESK_TUGAS as nama_tugas',
                 'tugas.TENGGAT_WAKTU as tenggat_waktu',
                 'tugas.Skala_Prioritas as skala_prioritas'
-            )->get();
+            )
+            ->orderByDesc('tugas.id')
+            ->get();
 
         $topUsers = DB::table('users')
             ->join('tugas', 'users.id', '=', 'tugas.users_id')
@@ -42,13 +42,13 @@ class AdminTugasController extends Controller
             ->limit(3)
             ->get();
 
-        return view('pages.Admin.tugasadmin', [
-            'title' => 'Kategori',
-            'namaUser' => $namaUser,
+        return view('pages.admin.tugasadmin', [
+            'title' => 'Tugas',
+            'namaUser' => $user->NAMA,
             'tugasData' => $tugasData,
             'tugasCount' => $tugasCount,
             'topUsers' => $topUsers,
-            'topPhrases'=> $topPhrases,
+            'topPhrases' => $topPhrases,
         ]);
     }
 }

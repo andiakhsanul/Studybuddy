@@ -80,11 +80,11 @@ class JadwalHarianSeeder extends Seeder
             Catatan::firstOrCreate(
                 [
                     'users_id' => $userId,
-                    'kegiatan' => $item['KEGIATAN'],
+                    'KEGIATAN' => $item['KEGIATAN'],
                 ],
                 [
                     'kategori_id' => $kategoriId,
-                    'hari' => $item['HARI'],
+                    'HARI' => $item['HARI'],
                 ]
             );
         }

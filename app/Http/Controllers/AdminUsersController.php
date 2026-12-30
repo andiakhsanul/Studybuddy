@@ -2,106 +2,126 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Foundation\Auth\User;
+use App\Http\Requests\AdminStoreUserRequest;
+use App\Http\Requests\AdminUpdateUserRequest;
+use App\Models\Users;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class AdminUsersController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
-        $namaUser = DB::table('users')
-            ->where('NAMA', $user->NAMA)->value('NAMA');
-        $userCount = DB::table('users')
-            ->where('Role', 0)->count();
-        $users = DB::table('users')->get();
-        return view('pages.Admin.usersadmin', [
+        $userCount = Users::where('Role', 0)->count();
+        $users = Users::orderBy('id')->get();
+
+        return view('pages.admin.usersadmin', [
             'title' => 'User',
-            'namaUser' => $namaUser,
+            'namaUser' => $user->NAMA,
             'userCount' => $userCount,
-            'users' => $users
+            'users' => $users,
         ]);
     }
 
-    public function storeUser(Request $request)
+    public function storeUser(AdminStoreUserRequest $request)
     {
-        $validatedData = $request->validate([
-            'namaUser' => 'required|max:30',
-            'nis' => 'required|unique:users',
-            'alamat' => 'required|max:100|min:5',
-            'email' => 'required|unique:users|max:30|min:5|email',
-            'password' => 'required|max:20|min:5',
-        ]);
-
-        $validatedData['password'] = Hash::make($validatedData['password']);
+        $validatedData = $request->validated();
 
         try {
-            DB::table('users')->insert([
+            $newUser = new Users([
                 'NAMA' => $validatedData['namaUser'],
                 'NIS' => $validatedData['nis'],
                 'ALAMAT' => $validatedData['alamat'],
                 'EMAIL' => $validatedData['email'],
-                'PASSWORD' => $validatedData['password'],
+                'PASSWORD' => Hash::make($validatedData['password']),
             ]);
+            $newUser->Role = (int) ($validatedData['role'] ?? 0);
+            $newUser->save();
 
-            return response()->json(['success' => 'User added successfully']);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+            return response()->json([
+                'success' => 'User berhasil ditambahkan.',
+                'data' => $newUser,
+            ], 201);
+        } catch (\Throwable $e) {
+            Log::error('Failed to store user', ['exception' => $e]);
+
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat menambahkan user.',
+            ], 500);
         }
     }
 
-
-    public function editUser($id)
+    public function editUser(AdminUpdateUserRequest $request, $id)
     {
+        $targetUser = Users::find($id);
+
+        if (!$targetUser) {
+            return response()->json(['error' => 'User tidak ditemukan.'], 404);
+        }
+
+        $validatedData = $request->validated();
+
+        if ((int) Auth::id() === (int) $targetUser->id && (int) $validatedData['edit_role'] !== 1) {
+            return response()->json([
+                'error' => 'Anda tidak dapat menurunkan role akun admin Anda sendiri.',
+            ], 422);
+        }
+
         try {
-            $data = request()->only(['edit_namaUser', 'edit_nis', 'edit_alamat', 'edit_email', 'edit_role']);
+            $targetUser->NAMA = $validatedData['edit_namaUser'];
+            $targetUser->NIS = $validatedData['edit_nis'];
+            $targetUser->ALAMAT = $validatedData['edit_alamat'];
+            $targetUser->EMAIL = $validatedData['edit_email'];
+            $targetUser->Role = (int) $validatedData['edit_role'];
 
-            // Validate data as needed
-
-            $updateData = [
-                'NAMA' => $data['edit_namaUser'],
-                'NIS' => $data['edit_nis'],
-                'ALAMAT' => $data['edit_alamat'],
-                'EMAIL' => $data['edit_email'],
-                'Role' => $data['edit_role'],
-                // Add other columns as needed
-            ];
-
-            $updatedRows = DB::table('users')
-                ->where('id', $id)
-                ->update($updateData);
-
-            if ($updatedRows > 0) {
-                $updatedUser = DB::table('users')->find($id);
-
-                return response()->json([
-                    'NAMA' => $updatedUser->NAMA,
-                    'NIS' => $updatedUser->NIS,
-                    'ALAMAT' => $updatedUser->ALAMAT,
-                    'EMAIL' => $updatedUser->EMAIL,
-                    'Role' => $updatedUser->Role,
-                ]);
-            } else {
-                return response()->json(['error' => 'No rows updated. User not found.'], 404);
+            if (!empty($validatedData['edit_password'])) {
+                $targetUser->PASSWORD = Hash::make($validatedData['edit_password']);
             }
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+
+            $targetUser->save();
+
+            return response()->json([
+                'NAMA' => $targetUser->NAMA,
+                'NIS' => $targetUser->NIS,
+                'ALAMAT' => $targetUser->ALAMAT,
+                'EMAIL' => $targetUser->EMAIL,
+                'Role' => $targetUser->Role,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to edit user', ['user_id' => $id, 'exception' => $e]);
+
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat memperbarui user.',
+            ], 500);
         }
     }
-
 
     public function deleteUser($id)
     {
-        try {
-            DB::table('users')->where('id', $id)->delete();
+        $targetUser = Users::find($id);
 
-            return response()->json(['success' => 'User deleted successfully']);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+        if (!$targetUser) {
+            return response()->json(['error' => 'User tidak ditemukan.'], 404);
+        }
+
+        if ((int) Auth::id() === (int) $targetUser->id) {
+            return response()->json([
+                'error' => 'Anda tidak dapat menghapus akun Anda sendiri.',
+            ], 422);
+        }
+
+        try {
+            $targetUser->delete();
+
+            return response()->json(['success' => 'User berhasil dihapus.']);
+        } catch (\Throwable $e) {
+            Log::error('Failed to delete user', ['user_id' => $id, 'exception' => $e]);
+
+            return response()->json([
+                'error' => 'Gagal menghapus user. Pastikan data terkait dapat dihapus.',
+            ], 422);
         }
     }
 }

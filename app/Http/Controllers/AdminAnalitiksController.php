@@ -2,33 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
+use App\Models\Catatan;
+use App\Models\Kategori;
+use App\Models\Tugas;
+use App\Models\Users;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AdminAnalitiksController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
-        $namaUser = DB::table('users')->where('NAMA', $user->NAMA)->value('NAMA');
-        $tugasCount = DB::table('tugas')->count();
-        $catatanCount = DB::table('jadwalharian')->count();
-        $userCount = DB::table('users')->where('Role', 0)->count();
-        $kategoriCount = DB::table('kategori')->count();
-        $newestUsers = DB::table('users')->latest()->limit(5)->get();
+        $tugasCount = Tugas::count();
+        $catatanCount = Catatan::count();
+        $userCount = Users::where('Role', 0)->count();
+        $kategoriCount = Kategori::count();
+        $newestUsers = Users::latest()->limit(5)->get();
 
         $kategoriUsage = DB::table('jadwalharian')
             ->join('kategori', 'jadwalharian.kategori_id', '=', 'kategori.id')
-            ->select('jadwalharian.kategori_id', 'kategori.nama_kategori', DB::raw('count(*) as total'))
-            ->groupBy('jadwalharian.kategori_id', 'kategori.nama_kategori')
+            ->select('jadwalharian.kategori_id', 'kategori.Nama_Kategori as nama_kategori', DB::raw('count(*) as total'))
+            ->groupBy('jadwalharian.kategori_id', 'kategori.Nama_Kategori')
             ->get();
 
-
-        return view('pages.Admin.analyticsadmin', [
+        return view('pages.admin.analyticsadmin', [
             'title' => 'Analytics',
-            'namaUser' => $namaUser,
+            'namaUser' => $user->NAMA,
             'tugasCount' => $tugasCount,
             'catatanCount' => $catatanCount,
             'userCount' => $userCount,
@@ -36,16 +36,5 @@ class AdminAnalitiksController extends Controller
             'allUsers' => $newestUsers,
             'kategoriUsage' => $kategoriUsage,
         ]);
-    }
-
-
-
-    public function logout(Request $request)
-    {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('index')->with('success', 'Anda telah berhasil logout.');
     }
 }

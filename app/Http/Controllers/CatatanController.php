@@ -2,114 +2,70 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tugas;
-use App\Models\Users;
+use App\Http\Requests\StoreCatatanRequest;
+use App\Http\Requests\UpdateCatatanKategoriRequest;
+use App\Http\Requests\UpdateCatatanRequest;
 use App\Models\Catatan;
-use App\Models\Kategori;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CatatanController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreCatatanRequest $request)
     {
-        // Validasi data yang dikirim dari formulir
-        $validatedData = $request->validate([
-            'hari' => 'required|date',
-            'kegiatan' => 'required|string|max:255',
-            'kategori' => 'required|exists:kategori,id', // Pastikan kategori ada dalam tabel kategori
+        $validatedData = $request->validated();
+
+        Auth::user()->catatans()->create([
+            'HARI' => $validatedData['hari'],
+            'KEGIATAN' => $validatedData['kegiatan'],
+            'kategori_id' => $validatedData['kategori'],
         ]);
 
-        $catatan = Auth::user()->catatans()->create([
-            'hari' => $validatedData['hari'],
-            'kegiatan' => $validatedData['kegiatan'],
-            'kategori_id' => $validatedData['kategori'], // Isi foreign key kategori_id
-        ]);
-
-        $catatan->save();
-
-        // Redirect ke halaman yang sesuai setelah menyimpan catatan
         return redirect()->route('home')->with('success', 'Catatan harian berhasil disimpan.');
     }
 
     public function destroy($id)
     {
         $catatan = Catatan::findOrFail($id);
-        $catatan->tugas()->delete(); // Menghapus tugas yang terkait dengan catatan
-        $catatan->delete(); // Menghapus catatan
+        $this->authorize('delete', $catatan);
+
+        DB::transaction(function () use ($catatan) {
+            $catatan->tugas()->delete();
+            $catatan->delete();
+        });
 
         return response()->json([
-            'message' => 'Catatan berhasil dihapus beserta tugas yang terkait.'
+            'message' => 'Catatan berhasil dihapus beserta tugas yang terkait.',
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateCatatanRequest $request, $id)
     {
-        // Validasi data yang dikirim dari formulir
-        $validatedData = $request->validate([
-            'hari' => 'required|date',
-            'kegiatan' => 'required|string|max:255',
-            'kategori' => 'required',
+        $catatan = Catatan::findOrFail($id);
+        $this->authorize('update', $catatan);
+
+        $validatedData = $request->validated();
+
+        $catatan->update([
+            'HARI' => $validatedData['hari'],
+            'KEGIATAN' => $validatedData['kegiatan'],
+            'kategori_id' => $validatedData['kategori'],
         ]);
 
-        $catatan = Catatan::findOrFail($id); // Mengambil data catatan berdasarkan ID
-
-        // Memperbarui data catatan dengan data yang baru
-        $catatan->hari = $validatedData['hari'];
-        $catatan->kegiatan = $validatedData['kegiatan'];
-        $catatan->kategori_id = $validatedData['kategori']; // Ubah 'kategori' menjadi 'kategori_id'
-        $catatan->save();
-
-        // Redirect ke halaman yang sesuai setelah mengupdate catatan
         return redirect()->route('home')->with('success', 'Catatan harian berhasil diperbarui.');
     }
 
-
-    public function filterCatatan(Request $request)
+    public function updateKategori(UpdateCatatanKategoriRequest $request, $id)
     {
-        $user = Auth::user();
-        $namaUser = Users::where('NAMA', $user->NAMA)->value('NAMA');
-        $idUser = Users::where('id', $user->id)->value('id');
+        $catatan = Catatan::findOrFail($id);
+        $this->authorize('update', $catatan);
 
-        $kategoriFilter = $request->input('kategoriFilter');
-        $prioritasFilter = $request->input('prioritasFilter');
-
-        $jadwalharian = Catatan::where('users_id', $idUser)
-            ->when($kategoriFilter, function ($query) use ($kategoriFilter) {
-                return $query->where('kategori_id', $kategoriFilter);
-            })
-            ->when($prioritasFilter, function ($query) use ($prioritasFilter) {
-                return $query->where('prioritas', $prioritasFilter);
-            })
-            ->get();
-
-        $tugas = $user->tugas;
-
-        $kategoris = Kategori::all();
-
-        return view('pages.users.home', [
-            'title' => 'Home',
-            'namaUser' => $namaUser,
-            'usersId' => $idUser,
-            'jadwalharian' => $jadwalharian,
-            'tugas' => $tugas,
-            'kategoris' => $kategoris,
+        $catatan->update([
+            'kategori_id' => $request->validated()['kategori_id'],
         ]);
-    }
 
-    public function updateKategori(Request $request, $id)
-    {
-        $catatan = Catatan::find($id);
-        $kategoriId = $request->input('kategori_id');
-
-        if (!$catatan) {
-            return response()->json(['message' => 'Catatan tidak ditemukan'], 404);
-        }
-
-        $catatan->kategori_id = $kategoriId;
-        $catatan->save();
-
-        return response()->json(['message' => 'Kategori catatan berhasil diperbarui'], 200);
+        return response()->json([
+            'message' => 'Kategori catatan berhasil diperbarui.',
+        ]);
     }
 }

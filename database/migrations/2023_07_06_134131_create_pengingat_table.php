@@ -8,31 +8,24 @@ class CreatePengingatTable extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('pengingat', function (Blueprint $table) {
-            $table->id()->autoIncrement();
-            $table->foreignId('users_id')->references('id')->on('users');
+            $table->id();
+            $table->foreignId('users_id')->constrained('users')->cascadeOnDelete();
             $table->dateTime('TANGGAL_PENGINGAT');
-            $table->string('KETERANGAN', 50);
-            $table->string('JUDUL_PENGINGAT', 20);
+            $table->text('KETERANGAN');
+            $table->string('JUDUL_PENGINGAT', 100);
             $table->timestamps();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
-        Schema::table('tugas', function (Blueprint $table) {
-            $table->boolean('skala_prioritas')->default(0);
-        });
         Schema::dropIfExists('pengingat');
     }
 }

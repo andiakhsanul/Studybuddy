@@ -13,7 +13,11 @@ class MahasiswaSeeder extends Seeder
      */
     public function run(): void
     {
-        $defaultPassword = Hash::make('password123');
+        if (app()->isProduction() && !env('ALLOW_DEMO_SEED', false)) {
+            return;
+        }
+
+        $defaultPassword = Hash::make(env('DEMO_DEFAULT_PASSWORD') ?: 'password123');
 
         $users = [
             [
@@ -66,11 +70,16 @@ class MahasiswaSeeder extends Seeder
             ],
         ];
 
-        foreach ($users as $user) {
-            Users::updateOrCreate(
-                ['EMAIL' => $user['EMAIL']],
-                $user
+        foreach ($users as $userData) {
+            $role = $userData['Role'];
+            unset($userData['Role']);
+
+            $user = Users::updateOrCreate(
+                ['EMAIL' => $userData['EMAIL']],
+                $userData
             );
+            $user->Role = $role;
+            $user->save();
         }
     }
 }

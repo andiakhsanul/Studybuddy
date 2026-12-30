@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
+use App\Models\Catatan;
+use App\Models\Tugas;
+use App\Policies\CatatanPolicy;
+use App\Policies\TugasPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -13,7 +16,8 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        //
+        Catatan::class => CatatanPolicy::class,
+        Tugas::class => TugasPolicy::class,
     ];
 
     /**

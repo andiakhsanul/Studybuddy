@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RegisterRequest;
 use App\Models\Users;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
@@ -13,23 +12,18 @@ class RegisterController extends Controller
     {
         return view('pages.Index.registrasi', [
             'title' => 'Register',
-            'active' => 'register'
+            'active' => 'register',
         ]);
     }
 
-    public function submitRegister(Request $request)
+    public function submitRegister(RegisterRequest $request)
     {
-        $validatedData = $request->validate([
-            'NAMA' => 'required|max:30',
-            'NIS' => 'required|unique:users',
-            'ALAMAT' => 'required|max:100|min:5',
-            'EMAIL' => 'required|unique:users|max:30|min:5',
-            'PASSWORD' => 'required|max:20|min:5',
-        ]);
-
+        $validatedData = $request->validated();
         $validatedData['PASSWORD'] = Hash::make($validatedData['PASSWORD']);
 
-        Users::create($validatedData);
+        $user = new Users($validatedData);
+        $user->Role = 0;
+        $user->save();
 
         return redirect()->route('index')->with('success', 'Registrasi berhasil. Silakan login.');
     }

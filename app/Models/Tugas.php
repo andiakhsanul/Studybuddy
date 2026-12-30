@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Users;
 
 class Tugas extends Model
 {
     use HasFactory;
+
+    protected $table = 'tugas';
 
     protected $fillable = [
         'jadwalharian_id',
@@ -18,6 +19,13 @@ class Tugas extends Model
         'STATUS',
         'CATATAN',
         'Skala_Prioritas',
+        'reminded_at',
+    ];
+
+    protected $casts = [
+        'STATUS' => 'integer',
+        'Skala_Prioritas' => 'integer',
+        'reminded_at' => 'datetime',
     ];
 
     public function jadwalHarian()
@@ -25,9 +33,8 @@ class Tugas extends Model
         return $this->belongsTo(Catatan::class, 'jadwalharian_id', 'id');
     }
 
-
     public function users()
     {
-        return $this->belongsTo(Users::class);
+        return $this->belongsTo(Users::class, 'users_id');
     }
 }

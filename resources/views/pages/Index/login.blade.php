@@ -1,73 +1,117 @@
-@extends('Layout.app')
+@extends('layouts.guest')
 
-@section('login')
-    <section class="vh-100">
-        <div class="container py-5 h-100">
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+@section('content')
+    <div class="sb-auth-shell">
+        <section class="sb-auth-brand-pane" aria-label="Ringkasan StudyBuddy">
+            <a href="{{ route('index') }}" class="sb-brand">
+                <img src="{{ asset('images/logoTitle/logoweb.png') }}" alt="StudyBuddy">
+                <span class="sb-brand-text">StudyBuddy</span>
+            </a>
 
-            @if (Session::has('loginError'))
-                <div class="alert alert-danger">{{ Session::get('loginError') }}</div>
-            @endif
+            <div>
+                <h2 style="margin: 0 0 10px; font-size: 1.65rem; line-height: 1.25; letter-spacing: -0.025em; max-width: 440px;">
+                    Jadwal harian dan tenggat tugas belajar dalam satu ruang kerja.
+                </h2>
+                <p style="margin: 0 0 28px; color: var(--sb-ink-secondary); max-width: 420px; font-size: 0.9375rem;">
+                    Catat agenda kuliah atau sekolah, tandai prioritas tugas, dan pantau pengingat harian tanpa gangguan.
+                </p>
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-            <div class="px-5 ms-xl-4">
-                <div class="d-flex align-items-center mb-4">
-                    <img src="images/logoTitle/logoweb.png" alt="Logo" width="55" height="55" class="mr-2"
-                        style="margin-right: 10px;">
-                    <span class="h1 fw-bold mb-0">StudyBuddy</span>
+                <div class="sb-auth-preview" aria-hidden="true">
+                    <div class="sb-auth-preview-bar">
+                        <span>Jadwal Hari Ini</span>
+                        <span class="sb-mono" style="color: var(--sb-accent);">2/3 selesai</span>
+                    </div>
+                    <div class="sb-auth-preview-body">
+                        <div class="sb-task-row is-done">
+                            <span class="sb-task-check is-checked">
+                                <x-icon name="check" :size="12" />
+                            </span>
+                            <div class="sb-task-main">
+                                <p class="sb-task-title">Review materi Pemrograman Web</p>
+                                <div class="sb-task-meta">
+                                    <x-badge variant="neutral" class="sb-mono">09:00</x-badge>
+                                    <x-badge variant="success">Selesai</x-badge>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sb-task-row">
+                            <span class="sb-task-check"></span>
+                            <div class="sb-task-main">
+                                <p class="sb-task-title">Laporan Praktikum Basis Data</p>
+                                <div class="sb-task-meta">
+                                    <x-badge variant="warning" class="sb-mono">23:59</x-badge>
+                                    <x-badge variant="warning">Penting</x-badge>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="row d-flex align-items-center justify-content-center h-100">
-                <div class="col-md-8 col-lg-7 col-xl-6">
-                    <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.svg"
-                        class="img-fluid" alt="Phone image">
+            <p style="margin: 0; font-size: 0.8125rem; color: var(--sb-ink-muted);">
+                &copy; {{ date('Y') }} StudyBuddy &middot; Sistem Pencatatan &amp; Pengelolaan Jadwal Belajar
+            </p>
+        </section>
+
+        <main class="sb-auth-form-pane">
+            <div class="sb-auth-card">
+                <div class="sb-auth-mobile-brand">
+                    <a href="{{ route('index') }}" class="sb-brand">
+                        <img src="{{ asset('images/logoTitle/logoweb.png') }}" alt="StudyBuddy">
+                        <span class="sb-brand-text">StudyBuddy</span>
+                    </a>
                 </div>
-                <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1 border rounded shadow">
-                    <form action="{{ route('submitLogin') }}" method="POST">
-                        @csrf
-                        <h3 class="fw-bold mb-3 pb-3 text-center pt-4 fs-2">Login Siswa</h3>
 
-                        <!-- Email input -->
-                        <div class="form-outline mb-4">
-                            <label class="form-label" for="email">Alamat Email</label>
-                            <input type="email" id="email" class="form-control" name="EMAIL"
-                                value="{{ old('EMAIL') }}" />
-                        </div>
-
-                        <!-- Password input -->
-                        <div class="form-outline mb-4">
-                            <label class="form-label" for="password">Password</label>
-                            <input type="password" id="password" class="form-control" name="PASSWORD" />
-                        </div>
-
-                        <!-- Submit button -->
-                        <button type="submit"
-                            class="btn btn-primary btn-block form-control form-control-lg shadow btn-custom"
-                            {{-- onclick="window.location.href='{{ route('home') }}'" --}}>Login</button>
-                        <div class="divider d-flex align-items-center my-4">
-                            <p class="text-center fw-bold mx-3 mb-0 text-muted">Atau</p>
-                        </div>
-
-                        <div class="flex-container">
-                            <p>Belum Memiliki Akun?</p>
-                            <p><a href="{{ route('registerForms') }}" class="link-info">Daftar Akun</a></p>
-                        </div>
-                    </form>
+                <div style="margin-bottom: 24px;">
+                    <h1 style="margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.025em;">Masuk ke akun Anda</h1>
+                    <p style="margin: 0; color: var(--sb-ink-secondary); font-size: 0.9rem;">
+                        Gunakan email dan password yang terdaftar untuk mengakses jadwal belajar.
+                    </p>
                 </div>
+
+                <x-flash-alerts />
+
+                <form action="{{ route('submitLogin') }}" method="POST" novalidate>
+                    @csrf
+
+                    <div class="sb-field">
+                        <label for="email" class="sb-label">Alamat Email</label>
+                        <input type="email" id="email" name="EMAIL"
+                            class="sb-input @error('EMAIL') is-invalid @enderror"
+                            placeholder="nama@email.com" value="{{ old('EMAIL') }}" autocomplete="email" required autofocus>
+                        @error('EMAIL')
+                            <span class="sb-field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="sb-field">
+                        <label for="password" class="sb-label">Password</label>
+                        <div class="sb-input-wrap">
+                            <input type="password" id="password" name="PASSWORD"
+                                class="sb-input @error('PASSWORD') is-invalid @enderror"
+                                placeholder="Masukkan password" autocomplete="current-password" required>
+                            <button type="button" class="sb-input-toggle" data-sb-password-toggle="password"
+                                aria-label="Tampilkan atau sembunyikan password" aria-pressed="false">
+                                <x-icon name="eye" :size="17" />
+                            </button>
+                        </div>
+                        @error('PASSWORD')
+                            <span class="sb-field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div style="margin-top: 22px;">
+                        <button type="submit" class="sb-btn sb-btn-primary sb-btn-lg sb-btn-full">
+                            Masuk
+                        </button>
+                    </div>
+                </form>
+
+                <p style="margin: 22px 0 0; text-align: center; font-size: 0.875rem; color: var(--sb-ink-secondary);">
+                    Belum punya akun?
+                    <a href="{{ route('registerForms') }}" style="font-weight: 600;">Daftar sekarang</a>
+                </p>
             </div>
-        </div>
-    </section>
+        </main>
+    </div>
 @endsection

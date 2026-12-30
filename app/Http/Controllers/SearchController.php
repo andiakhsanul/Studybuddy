@@ -2,87 +2,103 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tugas;
-use App\Models\Users;
-use App\Models\Catatan;
 use App\Models\Kategori;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 
 class SearchController extends Controller
 {
     public function index(Request $request)
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            $namaUser = Users::where('NAMA', $user->NAMA)->value('NAMA');
-            $idUser = Users::where('id', $user->id)->value('id');
-
-            // Initialize $filteredData as an empty array
-            $filteredData = [];
-
-            $kategoris = Kategori::all();
-            $prioritasOptions = Tugas::distinct()->pluck('Skala_Prioritas');
-            $statusOptions = Tugas::distinct()->pluck('STATUS');
-
-            // Inisialisasi $jadwalharian dan $tugas
-            $jadwalharian = collect();
-            $tugas = collect();
-
-            $currentRoute = 'search';
-
-            return view('pages.users.search', [
-                'title' => 'Search',
-                'namaUser' => $namaUser,
-                'usersId' => $idUser,
-                'jadwalharian' => $jadwalharian,
-                'tugas' => $tugas,
-                'kategoris' => $kategoris,
-                'prioritasOptions' => $prioritasOptions,
-                'statusOptions' => $statusOptions,
-                'filteredData' => $filteredData,
-                'currentRoute' => $currentRoute,
-            ]);
-        } else {
-            return redirect()->route('index');
-        }
+        return $this->renderSearch($request, false);
     }
 
     public function filterCatatan(Request $request)
     {
-        $kategoriFilter = $request->input('kategoriFilter');
-        $filteredData = [];
+        return $this->renderSearch($request, true);
+    }
 
-        if (!empty($kategoriFilter)) {
-            // Filter notes based on category
-            $filteredData = Catatan::where('kategori_id', $kategoriFilter)->get();
-
-            // Fetch associated tasks for each note
-            foreach ($filteredData as $catatan) {
-                $catatan->tugas = Tugas::where('jadwalharian_id', $catatan->id)->get();
-            }
-        }
+    private function renderSearch(Request $request, bool $forceSearch)
+    {
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'kategoriFilter' => ['nullable', 'integer', 'exists:kategori,id'],
+            'statusFilter' => ['nullable', 'in:0,1'],
+            'prioritasFilter' => ['nullable', 'in:0,1'],
+        ]);
 
         $user = Auth::user();
-        $namaUser = Users::where('NAMA', $user->NAMA)->value('NAMA');
-        $idUser = Users::where('id', $user->id)->value('id');
-        $kategoris = Kategori::all();
-        $prioritasOptions = Tugas::distinct()->pluck('Skala_Prioritas');
-        $statusOptions = Tugas::distinct()->pluck('STATUS');
-        $currentRoute = 'filterCatatan';
+        $keyword = trim((string) ($validated['q'] ?? ''));
+        $kategoriFilter = $validated['kategoriFilter'] ?? null;
+        $statusFilter = $validated['statusFilter'] ?? null;
+        $prioritasFilter = $validated['prioritasFilter'] ?? null;
+
+        $hasQuery = $forceSearch
+            || $keyword !== ''
+            || $kategoriFilter !== null
+            || $statusFilter !== null
+            || $prioritasFilter !== null;
+
+        $filteredData = collect();
+
+        if ($hasQuery) {
+            $query = $user->catatans()
+                ->with(['kategori', 'tugas' => function ($q) use ($statusFilter, $prioritasFilter) {
+                    if ($statusFilter !== null && $statusFilter !== '') {
+                        $q->where('STATUS', (int) $statusFilter);
+                    }
+                    if ($prioritasFilter !== null && $prioritasFilter !== '') {
+                        $q->where('Skala_Prioritas', (int) $prioritasFilter);
+                    }
+                    $q->orderBy('STATUS')->orderBy('TENGGAT_WAKTU');
+                }]);
+
+            if ($kategoriFilter !== null && $kategoriFilter !== '') {
+                $query->where('kategori_id', (int) $kategoriFilter);
+            }
+
+            if ($keyword !== '') {
+                $query->where(function ($sub) use ($keyword) {
+                    $sub->where('KEGIATAN', 'like', '%' . $keyword . '%')
+                        ->orWhereHas('tugas', function ($taskQ) use ($keyword) {
+                            $taskQ->where('DESK_TUGAS', 'like', '%' . $keyword . '%')
+                                ->orWhere('CATATAN', 'like', '%' . $keyword . '%');
+                        });
+                });
+            }
+
+            if (($statusFilter !== null && $statusFilter !== '') || ($prioritasFilter !== null && $prioritasFilter !== '')) {
+                $query->whereHas('tugas', function ($taskQ) use ($statusFilter, $prioritasFilter) {
+                    if ($statusFilter !== null && $statusFilter !== '') {
+                        $taskQ->where('STATUS', (int) $statusFilter);
+                    }
+                    if ($prioritasFilter !== null && $prioritasFilter !== '') {
+                        $taskQ->where('Skala_Prioritas', (int) $prioritasFilter);
+                    }
+                });
+            }
+
+            $filteredData = $query->orderByDesc('HARI')->orderByDesc('id')->get();
+        }
+
+        $kategoris = Kategori::orderBy('Nama_Kategori')->get();
 
         return view('pages.users.search', [
-            'title' => 'search',
-            'namaUser' => $namaUser,
-            'usersId' => $idUser,
+            'title' => 'Cari Catatan',
+            'namaUser' => $user->NAMA,
+            'usersId' => $user->id,
             'jadwalharian' => collect(),
             'tugas' => collect(),
             'kategoris' => $kategoris,
-            'prioritasOptions' => $prioritasOptions,
-            'statusOptions' => $statusOptions,
+            'prioritasOptions' => collect([1, 0]),
+            'statusOptions' => collect([0, 1]),
             'filteredData' => $filteredData,
-            'currentRoute' => $currentRoute,
+            'keyword' => $keyword,
+            'selectedKategori' => $kategoriFilter,
+            'selectedStatus' => $statusFilter,
+            'selectedPrioritas' => $prioritasFilter,
+            'hasSearched' => $hasQuery,
+            'currentRoute' => $hasQuery ? 'filterCatatan' : 'search',
         ]);
     }
 }

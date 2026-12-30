@@ -2,60 +2,70 @@
 
 namespace App\Http\Controllers\Web;
 
-// use App\Models\User;
-use App\Models\Tugas;
-use App\Models\Users;
-use App\Models\Catatan;
-use App\Models\Kategori;
-use Hamcrest\Core\AllOf;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\Kategori;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            $namaUser = Users::where('NAMA', $user->NAMA)->value('NAMA');
-            $idUser = Users::where('id', $user->id)->value('id');
+        $user = Auth::user();
+        $kategoriFilter = $request->query('kategoriFilter');
 
-            $jadwalharian = $user->catatans;
-            $tugas = $user->tugas;
+        $allSchedules = $user->catatans()
+            ->with(['kategori', 'tugas' => fn ($q) => $q->orderBy('STATUS')->orderBy('TENGGAT_WAKTU')])
+            ->orderByDesc('HARI')
+            ->orderByDesc('id')
+            ->get();
 
-            $kategoris = Kategori::all();
+        $jadwalharian = $kategoriFilter
+            ? $allSchedules->where('kategori_id', (int) $kategoriFilter)->values()
+            : $allSchedules;
 
-            $prioritasOptions = Tugas::distinct()->pluck('Skala_Prioritas');
-            $statusOptions = Tugas::distinct()->pluck('STATUS');
+        $allTugas = $allSchedules->pluck('tugas')->flatten();
+        $todayString = Carbon::today()->toDateString();
 
-            // Inisialisasi $jadwalharian dan $tugas
-            $jadwalharian = collect();
-            $tugas = collect();
+        $todaySchedules = $allSchedules->filter(function ($item) use ($todayString) {
+            return Carbon::parse($item->HARI)->toDateString() === $todayString;
+        })->values();
 
-            // Check apakah ada pencarian
-            if ($request->has('kategoriFilter') || $request->has('prioritasFilter') || $request->has('statusFilter')) {
-                $filteredData = $this->filterCatatan($request);
-            } else {
-                // Jika tidak ada pencarian, ambil data seperti biasa
-                $jadwalharian = $user->catatans;
-                $tugas = $user->tugas;
-            }
+        $incompleteTugas = $allTugas->filter(fn ($t) => (int) $t->STATUS === 0);
+        $upcomingTugas = $incompleteTugas
+            ->sortBy('TENGGAT_WAKTU')
+            ->take(5)
+            ->values();
 
-            return view('pages.users.home', [
-                'title' => 'Home',
-                'namaUser' => $namaUser,
-                'usersId' => $idUser,
-                'jadwalharian' => $jadwalharian,
-                'tugas' => $tugas,
-                'kategoris' => $kategoris,
-                'prioritasOptions' => $prioritasOptions,
-                'statusOptions' => $statusOptions,
-                'filteredData' => $filteredData ?? collect(),
-            ]);
-        } else {
-            return redirect()->route('index');
-        }
+        $dueSoonCount = $incompleteTugas->filter(function ($t) {
+            $deadline = Carbon::parse($t->TENGGAT_WAKTU);
+            return $deadline->isPast() || $deadline->lte(Carbon::now()->addHours(48));
+        })->count();
+
+        $stats = [
+            'totalJadwal' => $allSchedules->count(),
+            'tugasAktif' => $incompleteTugas->count(),
+            'tugasMendekati' => $dueSoonCount,
+            'tugasSelesai' => $allTugas->filter(fn ($t) => (int) $t->STATUS === 1)->count(),
+        ];
+
+        $kategoris = Kategori::orderBy('Nama_Kategori')->get();
+
+        return view('pages.users.home', [
+            'title' => 'Beranda',
+            'namaUser' => $user->NAMA,
+            'usersId' => $user->id,
+            'jadwalharian' => $jadwalharian,
+            'todaySchedules' => $todaySchedules,
+            'upcomingTugas' => $upcomingTugas,
+            'stats' => $stats,
+            'tugas' => $jadwalharian->pluck('tugas')->flatten(),
+            'kategoris' => $kategoris,
+            'selectedKategori' => $kategoriFilter,
+            'prioritasOptions' => collect([1, 0]),
+            'statusOptions' => collect([0, 1]),
+            'filteredData' => $kategoriFilter ? $jadwalharian : collect(),
+        ]);
     }
 }

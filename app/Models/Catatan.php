@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Users;
 
 class Catatan extends Model
 {
@@ -15,13 +14,13 @@ class Catatan extends Model
     protected $fillable = [
         'users_id',
         'kategori_id',
-        'hari',
-        'kegiatan',
+        'HARI',
+        'KEGIATAN',
     ];
 
     public function users()
     {
-        return $this->belongsTo(Users::class);
+        return $this->belongsTo(Users::class, 'users_id');
     }
 
     public function tugas()
@@ -31,6 +30,6 @@ class Catatan extends Model
 
     public function kategori()
     {
-        return $this->belongsTo(Kategori::class);
+        return $this->belongsTo(Kategori::class, 'kategori_id');
     }
 }
