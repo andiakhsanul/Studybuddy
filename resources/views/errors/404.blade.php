@@ -7,7 +7,7 @@
         <div class="sb-card" style="width: 100%; max-width: 460px; text-align: center;">
             <div class="sb-card-body" style="padding: 36px 28px;">
                 <a href="{{ url('/') }}" class="sb-brand" style="justify-content: center; margin-bottom: 20px;">
-                    <img src="{{ asset('images/logoTitle/logoweb.png') }}" alt="StudyBuddy">
+                    <img src="{{ asset('images/studybuddy-logo.svg') }}" alt="StudyBuddy" width="30" height="30">
                     <span class="sb-brand-text">StudyBuddy</span>
                 </a>
 

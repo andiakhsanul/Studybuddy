@@ -4,7 +4,7 @@
     <div class="sb-auth-shell">
         <section class="sb-auth-brand-pane" aria-label="Ringkasan StudyBuddy">
             <a href="{{ route('index') }}" class="sb-brand">
-                <img src="{{ asset('images/logoTitle/logoweb.png') }}" alt="StudyBuddy">
+                <img src="{{ asset('images/studybuddy-logo.svg') }}" alt="StudyBuddy" width="30" height="30">
                 <span class="sb-brand-text">StudyBuddy</span>
             </a>
 
@@ -57,7 +57,7 @@
             <div class="sb-auth-card">
                 <div class="sb-auth-mobile-brand">
                     <a href="{{ route('index') }}" class="sb-brand">
-                        <img src="{{ asset('images/logoTitle/logoweb.png') }}" alt="StudyBuddy">
+                        <img src="{{ asset('images/studybuddy-logo.svg') }}" alt="StudyBuddy" width="30" height="30">
                         <span class="sb-brand-text">StudyBuddy</span>
                     </a>
                 </div>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="StudyBuddy">
+  <defs>
+    <linearGradient id="sb-squircle" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Clean Squircle Emblem -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#sb-squircle)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="#99f6e4" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Geometric Planner / Study Sheet -->
+  <rect x="27" y="32" width="74" height="72" rx="15" fill="#ffffff"/>
+
+  <!-- Sheet Header Band -->
+  <path d="M27 47C27 38.7157 33.7157 32 42 32H86C94.2843 32 101 38.7157 101 47V50H27V47Z" fill="#ccfbf1"/>
+
+  <!-- Calendar / Notebook Binding Tabs -->
+  <rect x="43" y="21" width="11" height="20" rx="5.5" fill="#99f6e4"/>
+  <rect x="74" y="21" width="11" height="20" rx="5.5" fill="#99f6e4"/>
+
+  <!-- Bold Geometric Checkmark (Task Mastery) -->
+  <path d="M47 76.5L59 88.5L83 63.5" stroke="#0f766e" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

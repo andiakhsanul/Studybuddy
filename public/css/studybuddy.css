@@ -169,7 +169,7 @@ button {
 .sb-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   color: var(--sb-ink);
   font-weight: 700;
   font-size: 0.98rem;
@@ -182,11 +182,21 @@ button {
 }
 
 .sb-brand img {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
+  display: block;
   object-fit: contain;
+}
+
+.sb-auth-brand-pane .sb-brand {
+  font-size: 1.0625rem;
+  gap: 10px;
+}
+
+.sb-auth-brand-pane .sb-brand img {
+  width: 34px;
+  height: 34px;
 }
 
 .sb-brand-text {
