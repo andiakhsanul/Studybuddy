@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/UI-Blade%20%2B%20Vanilla%20CSS%2FJS-0f766e?style=flat-square" alt="Blade + Vanilla CSS/JS" />
   <img src="https://img.shields.io/badge/PHPUnit%2010-17%20passed%20%7C%20106%20assertions-15803d?style=flat-square&logo=php&logoColor=white" alt="PHPUnit 10: 17 passed" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0f766e?style=flat-square" alt="License: MIT" /></a>
 </p>
 
 <p>
@@ -47,7 +48,7 @@
       <sub>Ubah kategori inline dengan toast umpan balik, tambah jadwal via modal, lalu saring data berdasarkan kata kunci, kategori, status, dan prioritas.</sub>
     </td>
     <td width="33%" align="center" valign="top">
-      <strong>3. Panel Admin &amp; Analitik Chart.js</strong><br /><br />
+      <strong>3. Panel Admin Pemantau &amp; Analitik Chart.js</strong><br /><br />
       <img src="docs/media/demo-admin-panel.webp" alt="Demo Panel Admin dan Grafik Analitik Chart.js StudyBuddy" width="100%" /><br />
       <sub>Login admin, metrik sistem, grafik distribusi kategori (Chart.js), manajemen pengguna/kategori, dan pemantauan tugas siswa.</sub>
     </td>
@@ -425,4 +426,4 @@ Proyek ini dikembangkan oleh kontributor pada repositori [andiakhsanul/Studybudd
 
 ### Lisensi
 
-Metadata paket pada `composer.json` mencantumkan lisensi **MIT** (belum terdapat file `LICENSE` terpisah di root repositori).
+Proyek ini dirilis di bawah lisensi **[MIT License](LICENSE)** — selaras dengan ekosistem Laravel (`"license": "MIT"` pada `composer.json`).
